@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jam & Cuaca Gabut</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            width: 350px;
+        }
+        /* Style Jam */
+        #clock {
+            font-size: 3.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+        #date {
+            font-size: 1rem;
+            color: #b0bec5;
+            margin-bottom: 25px;
+        }
+        hr {
+            border: 0;
+            height: 1px;
+            background: rgba(255,255,255,0.2);
+            margin-bottom: 25px;
+        }
+        /* Style Cuaca */
+        .weather-box h2 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+        #temp {
+            font-size: 2.5rem;
+            font-weight: 300;
+        }
+        #description {
+            font-size: 1rem;
+            text-transform: capitalize;
+            color: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Bagian Jam -->
+        <div id="clock">00:00:00</div>
+        <div id="date">Hari, 00 Bulan 0000</div>
+        
+        <hr>
+
+        <!-- Bagian Cuaca -->
+        </div>
+    </div>
+
+    <script>
+        // 1. FUNGSI JAM DIGITAL
+        function updateClock() {
+            const now = new Date();
+            
+            // Format Jam
+            let hours = String(now.getHours()).padStart(2, '0');
+            let minutes = String(now.getMinutes()).padStart(2, '0');
+            let seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').innerText = `${hours}:${minutes}:${seconds}`;
+            
+            // Format Tanggal Indonesia
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date').innerText = now.toLocaleDateString('id-ID', options);
+        }
+        // Jalankan jam setiap 1 detik
+        setInterval(updateClock, 1000);
+        updateClock(); // Jalankan sekali di awal
+
+
+        // 2. FUNGSI AMBIL DATA CUACA
+        // GANTI DENGAN KOTA DAN API KEY KAMU SENDIRI!
+        const kota = "Jakarta"; 
+        const apiKey = "API_KEY_KAMU_DISINI"; 
+
+        function getWeather() {
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${kota}&appid=${apiKey}&units=metric&lang=id`;
+
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) throw new Error("Gagal mengambil data");
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('location').innerText = data.name;
+                    document.getElementById('temp').innerText = `${Math.round(data.main.temp)}°C`;
+                    document.getElementById('description').innerText = data.weather[0].description;
+                })
+                .catch(err => {
+                    document.getElementById('location').innerText = "Error";
+                    document.getElementById('description').innerText = "Periksa API Key / Jaringan";
+                    console.log(err);
+                });
+        }
+
+        // Jalankan fungsi cuaca
+        getWeather();
+        // Update data cuaca setiap 15 menit (biar gak boros kuota API)
+        setInterval(getWeather, 900000);
+    </script>
+</body>
+</html>
